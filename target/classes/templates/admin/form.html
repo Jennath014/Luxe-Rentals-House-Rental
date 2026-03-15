@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title th:text="${house.id == null ? 'Add House' : 'Edit House'} + ' - LuxeRentals'">House Form</title>
+</head>
+<body>
+    <section>
+        <div class="bg-light pt-5 pb-5 mb-5 border-bottom">
+            <div class="container pt-3">
+                <div class="row align-items-center">
+                    <div class="col-12">
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb mb-2">
+                                <li class="breadcrumb-item"><a th:href="@{/admin}" class="text-decoration-none">Admin Dashboard</a></li>
+                                <li class="breadcrumb-item active" aria-current="page" th:text="${house.id == null ? 'Add Property' : 'Edit Property'}">Action</li>
+                            </ol>
+                        </nav>
+                        <h1 class="display-6 fw-bold mb-0" th:text="${house.id == null ? 'Add New Property' : 'Edit Property'}">Action</h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container mb-5">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                        <div class="card-body p-0">
+                            <form th:action="@{${house.id == null ? '/admin/add' : '/admin/edit/' + house.id}}" th:object="${house}" method="post" enctype="multipart/form-data">
+                                <input type="hidden" th:field="*{id}" />
+                                
+                                <!-- Main Info -->
+                                <div class="p-4 p-md-5 bg-white border-bottom">
+                                    <h5 class="fw-bold mb-4 text-primary d-flex align-items-center"><i class="bi bi-house-door-fill me-2 bg-primary bg-opacity-10 p-2 rounded"></i> Property Basic Details</h5>
+                                    
+                                    <div class="row bg-light p-4 rounded-3 g-4">
+                                        <div class="col-md-12">
+                                            <label class="form-label fw-bold">Property Title <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control form-control-lg border-0 shadow-sm" th:field="*{title}" required placeholder="e.g. Modern Villa in Downtown">
+                                        </div>
+                                        
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">City/Area (Location) <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control form-control-lg border-0 shadow-sm" th:field="*{location}" required placeholder="e.g. New York">
+                                        </div>
+                                        
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">Monthly Rent Price (INR) <span class="text-danger">*</span></label>
+                                            <div class="input-group input-group-lg shadow-sm rounded">
+                                                <span class="input-group-text bg-white border-0">₹</span>
+                                                <input type="number" step="0.01" class="form-control border-0" th:field="*{price}" required placeholder="e.g. 1500.00">
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">Number of Bedrooms <span class="text-danger">*</span></label>
+                                            <input type="number" class="form-control form-control-lg border-0 shadow-sm" th:field="*{bedrooms}" required placeholder="e.g. 3">
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">Availability Status <span class="text-danger">*</span></label>
+                                            <select class="form-select form-select-lg border-0 shadow-sm" th:field="*{availabilityStatus}" required>
+                                                <option value="Available">Available</option>
+                                                <option value="Occupied">Occupied</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="col-md-12">
+                                            <label class="form-label fw-bold">Full Address <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control form-control-lg border-0 shadow-sm" th:field="*{address}" required placeholder="e.g. 123 Main St, Apt 4B, New York, NY 10001">
+                                        </div>
+
+                                        <div class="col-md-12">
+                                            <label class="form-label fw-bold">Detailed Description</label>
+                                            <textarea class="form-control border-0 shadow-sm" th:field="*{description}" rows="5" placeholder="Describe the property features, nearby amenities, etc."></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Image Upload -->
+                                <div class="p-4 p-md-5 bg-white border-bottom">
+                                    <h5 class="fw-bold mb-4 text-primary d-flex align-items-center"><i class="bi bi-image-fill me-2 bg-primary bg-opacity-10 p-2 rounded"></i> Property Media</h5>
+                                    
+                                    <div class="bg-light p-4 rounded-3 text-center border border-2 border-dashed">
+                                        <i class="bi bi-cloud-arrow-up-fill fs-1 text-primary opacity-50 mb-3 d-block"></i>
+                                        <label class="form-label fw-bold">Upload Property Image</label>
+                                        <label class="form-label fw-bold mt-3">Upload Additional Images (Optional)</label>
+                                        <input type="file" class="form-control" id="imageFile" name="imageFile" accept="image/*">
+                                        <label class="form-label fw-bold mt-3">Upload Additional Images (Optional)</label>
+                                        <input type="file" class="form-control" id="extraImageFiles" name="extraImageFiles" accept="image/*" multiple>
+                                        
+                                        <div th:if="${house.imageUrl != null}" class="mt-4 pt-4 border-top">
+                                            <span class="text-muted d-block small mb-2 fw-medium">Current Image:</span>
+                                            <img th:src="@{${house.imageUrl}}" class="img-thumbnail rounded shadow-sm" width="200" alt="Current Image">
+                                            <p class="small text-muted mt-2 mb-0">Uploading a new image will replace the current one.</p>
+                                        </div>
+                                        <div th:unless="${house.imageUrl != null}" class="mt-3">
+                                            <span class="badge bg-warning text-dark px-3 py-2"><i class="bi bi-exclamation-triangle-fill me-1"></i> No image uploaded yet. Provide an image for better visibility!</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Owner Info -->
+                                <div class="p-4 p-md-5 bg-white">
+                                    <h5 class="fw-bold mb-4 text-primary d-flex align-items-center"><i class="bi bi-person-lines-fill me-2 bg-primary bg-opacity-10 p-2 rounded"></i> Contact Information</h5>
+                                    
+                                    <div class="row bg-light p-4 rounded-3 g-4">
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">Owner/Agent Name <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control form-control-lg border-0 shadow-sm" th:field="*{ownerName}" required placeholder="e.g. John Doe">
+                                        </div>
+                                        
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">Owner/Agent Phone <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control form-control-lg border-0 shadow-sm" th:field="*{ownerPhone}" required placeholder="e.g. +1 234 567 8900">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="p-4 bg-light border-top d-flex justify-content-end gap-3 align-items-center">
+                                    <a th:href="@{/admin}" class="btn btn-outline-secondary btn-lg fw-medium rounded-pill px-4">Cancel</a>
+                                    <button type="submit" class="btn btn-primary btn-lg fw-bold rounded-pill px-5 shadow-sm">
+                                        <i class="bi bi-check2-circle me-2"></i> Save Property
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>
